@@ -9,18 +9,63 @@ const store = {
 };
 
 // Task list: load saved tasks or start with these sample ones
+// Today's date
+// Today's date
+const today = new Date().toDateString();
+
+// Check when tasks were last reset
+const lastReset = localStorage.getItem('lastResetDate');
+
+/* STREAK TRACKER */
+let streak = store.get('streak', 1);
+let bestStreak = store.get('bestStreak', 1);
+const lastVisit = store.get('lastVisit', null);
+
+if (lastVisit) {
+  const diffDays = Math.floor(
+    (new Date(today) - new Date(lastVisit)) /
+    (1000 * 60 * 60 * 24)
+  );
+
+  if (diffDays === 1) {
+    streak++;
+  } else if (diffDays > 1) {
+    if (streak > bestStreak) {
+      bestStreak = streak;
+    }
+    streak = 1;
+  }
+}
+
+if (streak > bestStreak) {
+  bestStreak = streak;
+}
+// Update streak display
+store.set('streak', streak);
+store.set('bestStreak', bestStreak);
+store.set('lastVisit', today);
 let tasks = store.get('tasks', [
-  // Each task: id, title (t), time label, done flag
-  {id:1,t:'Morning exercise',time:'7:00 AM',done:true},
-  {id:2,t:'Read 20 pages',time:'6:30 PM',done:false},
-  {id:3,t:'Data structures practice',time:'10:00 AM',done:true},
-  {id:4,t:'Review landing page copy',time:'2:30 PM',done:false},
-  {id:5,t:'Build dashboard components',time:'4:00 PM',done:false}
+  { id: 1, t: 'Morning exercise', time: '7:00 AM', done: false },
+  { id: 2, t: 'Read 20 pages', time: '6:30 PM', done: false },
+  { id: 3, t: 'Coding and developement pratice', time: '10:00 AM', done: false },
+  { id: 4, t: 'Accounting classes & revision', time: '5:30 PM', done: false },
+  { id: 5, t: 'Improve on techstach', time: '4:00 PM', done: false }
 ]);
-// Glasses of water drunk (default 5)
-let water = store.get('water', 5);
-// Minutes of focus time logged (default 165 = 2h45m)
-let mins = store.get('mins', 165);
+
+// If it's a new day, reset all tasks
+if (lastReset !== today) {
+  tasks = tasks.map(task => ({
+    ...task,
+    done: false
+  }));
+
+  store.set('tasks', tasks);
+  localStorage.setItem('lastResetDate', today);
+}
+// Glasses of water drunk (default -1)
+let water = store.get('water', 0);
+// Minutes of focus time logged (default 120 = 2 hrs)
+let mins = store.get('mins', 120);
 // UI state: whether to show all tasks, and the current search text
 let showAll = false, query = '';
 

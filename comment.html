@@ -1,0 +1,243 @@
+<!-- Declares this as an HTML5 document -->
+<!DOCTYPE html>
+<!-- Root element; page language is English -->
+<html lang="en">
+<!-- Head: page settings and linked resources (not shown on the page) -->
+<head>
+<!-- Use UTF-8 so special characters display correctly -->
+<meta charset="utf-8">
+<!-- Make the page fit phone screens, including under notches -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Browser tab title -->
+<title>Daily Dashboard</title>
+<!-- Load the Outfit font from Google Fonts -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<!-- Load the page's own stylesheet -->
+<link rel="stylesheet" href="comment.css">
+<!-- End of head -->
+</head>
+<!-- Body: everything visible on the page -->
+<body>
+<!-- Main content area (the phone-width column) -->
+<main class="app">
+  <!-- Top bar: menu, search, theme, add buttons -->
+  <div class="top">
+    <!-- Menu button: opens the side menu; icon is three lines -->
+    <button class="ib" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <!-- Search box: magnifier icon plus text input that filters tasks -->
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search tasks"></label>
+    <!-- Theme button: toggles light/dark; icon is a moon -->
+    <button class="ib" id="theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+    <!-- Add button: opens the add-task dialog; icon is a plus -->
+    <button class="ib add" id="addBtn" aria-label="Add task"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <!-- End of top bar -->
+  </div>
+
+  <!-- Hero section: greeting and daily progress ring -->
+  <section class="hero">
+    <!-- Left side: text -->
+    <div>
+      <!-- Date, filled in by JavaScript -->
+      <div class="date" id="date"></div>
+      <!-- Greeting, updated by JavaScript based on time of day -->
+      <h1 id="greet">Good afternoon.</h1>
+      <!-- Motivational subtitle -->
+      <p class="sub">Small steps, every day. Here’s what’s happening today.</p>
+    <!-- End of left side -->
+    </div>
+    <!-- Right side: circular progress ring -->
+    <div class="ring" aria-label="Daily progress">
+      <!-- Ring drawing: a faint background circle plus an accent arc (#arc) that JS fills -->
+      <svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="var(--accent-soft)" stroke-width="5"/><circle id="arc" cx="27" cy="27" r="23" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="144.5" style="transition:stroke-dashoffset .5s"/></svg>
+      <!-- Percentage text in the ring's center -->
+      <b id="pct">0%</b>
+    <!-- End of ring -->
+    </div>
+  <!-- End of hero -->
+  </section>
+
+  <!-- Stats grid: four summary cards -->
+  <section class="grid">
+    <!-- Card 1: tasks completed -->
+    <div class="stat s1">
+      <!-- Label with checklist icon -->
+      <div class="l"><svg viewBox="0 0 24 24"><path d="m4 6 2 2 3-3M4 14l2 2 3-3M12 7h8M12 15h8"/></svg>Tasks completed</div>
+      <!-- Completed count over total count (both set by JS) -->
+      <div class="v"><span id="done">0</span><small>/ <span id="total">0</span></small></div>
+      <!-- Progress bar; JS sets the fill width -->
+      <div class="bar"><i id="tbar" style="width:0"></i></div>
+    <!-- End of card 1 -->
+    </div>
+    <!-- Card 2: study timer; clicking starts/pauses it -->
+    <button class="stat s2" id="timer" aria-label="Start or pause study timer">
+      <!-- Label with book icon -->
+      <div class="l"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Study time</div>
+      <!-- Study time value (#tv is filled by JS; the "1h 20min" after it is leftover text and an extra </div> in the original code) -->
+      <div class="v" id="tv"></div>1h<small>20min</small></div>
+      <!-- Status note, updated by JS when the timer runs -->
+      <div class="n" id="tn">+ 15 min</div>
+    <!-- End of card 2 -->
+    </button>
+    <!-- Card 3: water intake; clicking adds a glass -->
+    <button class="stat s3" id="water" aria-label="Add a glass of water">
+      <!-- Label with water-drop icon -->
+      <div class="l"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Water intake</div>
+      <!-- Glasses drunk out of 8 -->
+      <div class="v"><span id="wv">5</span><small>/ 8 glasses</small></div>
+      <!-- Dots showing progress; JS creates them -->
+      <div class="dots" id="dots"></div>
+    <!-- End of card 3 -->
+    </button>
+    <!-- Card 4: streak (static text) -->
+    <div class="stat s4">
+      <!-- Label with flame icon -->
+      <div class="l"><svg viewBox="0 0 24 24"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>Current streak</div>
+      <!-- Streak length -->
+      <div class="v">0<small>days</small></div>
+      <!-- Best streak note -->
+      <div class="n">Personal best: 0 days</div>
+    <!-- End of card 4 -->
+    </div>
+  <!-- End of stats grid -->
+  </section>
+
+  <!-- Tasks panel (target of the "Tasks" menu link) -->
+  <section class="panel" id="tasks">
+    <!-- Panel header -->
+    <div class="ph">
+      <!-- Title and subtitle -->
+      <div><h2>Today’s tasks</h2><p>Stay focused on what matters.</p></div>
+      <!-- Button to expand/collapse the full task list -->
+      <button id="viewAll">View all</button>
+    <!-- End of header -->
+    </div>
+    <!-- Task list, filled by JavaScript -->
+    <ul id="list"></ul>
+    <!-- Button that opens the add-task dialog -->
+    <button class="addlink" id="addLink"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a new task</button>
+  <!-- End of tasks panel -->
+  </section>
+
+  <!-- Habits panel, labelled by its heading for accessibility -->
+  <section class="panel sec" id="habits" aria-labelledby="hh">
+    <!-- Panel header -->
+    <div class="ph">
+      <!-- Title and subtitle -->
+      <div><h2 id="hh">Habit rhythm</h2><p>Your consistency this week.</p></div>
+      <!-- Streak badge -->
+      <span class="pill streak">12 day streak</span>
+    <!-- End of header -->
+    </div>
+    <!-- Habit description row -->
+    <div class="habit">
+      <!-- Calendar icon -->
+      <div class="hicon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M9 13l2 2 4-4"/></svg></div>
+      <!-- Habit name and days-done count (count updated by JS) -->
+      <div><b>Daily movement</b><span id="hcount">5 of 7 days</span></div>
+    <!-- End of habit row -->
+    </div>
+    <!-- Seven day checkboxes, created by JS -->
+    <div class="week" id="week"></div>
+  <!-- End of habits panel -->
+  </section>
+
+  <!-- Focus timer panel -->
+  <section class="panel sec" id="focus" aria-labelledby="fh">
+    <!-- Panel header -->
+    <div class="ph">
+      <!-- Title and subtitle -->
+      <div><h2 id="fh">Focus timer</h2><p>Serious session</p></div>
+      <!-- Badge -->
+      <span class="pill">Yeah Boy</span>
+    <!-- End of header -->
+    </div>
+    <!-- Circular dial -->
+    <div class="dial">
+      <!-- Dial drawing: background circle plus arc (#farc) that shrinks as time runs out -->
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent-soft)" stroke-width="9"/><circle id="farc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+      <!-- Time and status text in the dial's center -->
+      <div class="dt"><b id="ftime">25:00</b><span id="fstate">Focus?</span></div>
+    <!-- End of dial -->
+    </div>
+    <!-- Timer buttons -->
+    <div class="fbtns">
+      <!-- Start/pause button with a play icon -->
+      <button class="primary" id="fstart"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><span>Start focus</span></button>
+      <!-- Reset button -->
+      <button class="ghost" id="freset">Reset</button>
+    <!-- End of buttons -->
+    </div>
+  <!-- End of focus panel -->
+  </section>
+
+  <!-- Goals panel (target of the "Goals" menu link) -->
+  <section class="panel sec" id="goals-sec" aria-labelledby="gh">
+    <!-- Panel header with title and subtitle -->
+    <div class="ph"><div><h2 id="gh">Goals &amp; projects</h2><p>Progress across your priorities.</p></div></div>
+    <!-- Goals list, filled by JavaScript -->
+    <ul id="goals"></ul>
+  <!-- End of goals panel -->
+  </section>
+<!-- End of main content -->
+</main>
+<!-- Side menu (hidden until opened) -->
+<aside class="side" id="side" aria-label="Menu" aria-hidden="true">
+  <!-- Brand: logo icon plus app name -->
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>Momentum</div>
+  <!-- Group heading -->
+  <p class="grp">Workspace</p>
+  <!-- Overview link: scrolls to top (data-go tells JS where to scroll) -->
+  <button class="nav active" data-go="top"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Overview</span></button>
+  <!-- Tasks link, with a badge showing unfinished tasks -->
+  <button class="nav" data-go="#tasks"><svg viewBox="0 0 24 24"><path d="m4 6 2 2 3-3M4 14l2 2 3-3M12 7h8M12 15h8"/></svg><span>Tasks</span><em id="navCount">0</em></button>
+  <!-- Habits link -->
+  <button class="nav" data-go="#habits"><svg viewBox="0 0 24 24"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span>Habits</span></button>
+  <!-- Goals link -->
+  <button class="nav" data-go="#goals-sec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg><span>Goals</span></button>
+  <!-- Group heading -->
+  <p class="grp">Focus</p>
+  <!-- Study link: scrolls to the study timer card -->
+  <button class="nav" data-go="#timer"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Study</span></button>
+  <!-- Timer link: scrolls to the focus timer -->
+  <button class="nav" data-go="#focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timer</span></button>
+  <!-- Menu footer -->
+  <div class="sfoot">
+    <!-- Settings button (no action attached yet) -->
+    <button class="nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>Settings</span></button>
+    <!-- User row: avatar initials, name, subtitle -->
+    <div class="me"><span class="av">YO</span><div><b>Your space</b><small>Personal workspace</small></div></div>
+  <!-- End of footer -->
+  </div>
+<!-- End of side menu -->
+</aside>
+<!-- Dark overlay behind the side menu; clicking it closes the menu -->
+<div class="scrim" id="scrim"></div>
+
+<!-- Add-task popup dialog -->
+<dialog id="modal" aria-labelledby="mt">
+  <!-- Form for the new task -->
+  <form id="mform">
+    <!-- Dialog header: title on the left, close button on the right -->
+    <div class="mh"><div><small>New item</small><h2 id="mt">Add a task</h2></div>
+      <!-- Close button with an X icon -->
+      <button type="button" class="ib mx" id="mclose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <!-- Task name input (required) -->
+    <label>Task name<input id="nt" required placeholder="What needs to be done?"></label>
+    <!-- Category dropdown -->
+    <label>Category<select id="nc"><option>Personal</option><option>Work</option><option>Study</option><option>Health</option></select></label>
+    <!-- Optional time picker -->
+    <label>Time<input id="ntime" type="time"></label>
+    <!-- Footer: Cancel and submit buttons -->
+    <div class="mf"><button type="button" class="ghost" id="mcancel">Cancel</button><button class="primary" type="submit"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
+  <!-- End of form -->
+  </form>
+<!-- End of dialog -->
+</dialog>
+
+
+<!-- Load the JavaScript that makes the page work -->
+<script src="comment.js"></script>
+<!-- End of body -->
+</body>
+<!-- End of HTML document -->
+</html>
