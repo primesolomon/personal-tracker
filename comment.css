@@ -1,0 +1,279 @@
+/* Light theme variables, defined on the root so every element can use them */
+:root{
+  /* Page background, card background, main text, muted text, border lines */
+  --bg:#f6f6fb;--card:#fff;--text:#1d1b2e;--muted:#8a879c;--line:#ececf4;
+  /* Main purple accent and its soft tint */
+  --accent:#6d4aea;--accent-soft:#e9e3ff;
+  /* Pastel backgrounds for the four stat cards */
+  --c1:#ece8ff;--c2:#dff5e8;--c3:#dcecfb;--c4:#fde9dc;
+  /* Matching icon/text colors for the stat cards */
+  --i1:#6d4aea;--i2:#1f9d62;--i3:#2b7fd1;--i4:#e0702b;
+  /* Border-box sizing, plus padding to stay clear of phone notches/bars */
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+/* Dark theme when the system prefers dark, unless the user forced light */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  /* Dark base colors */
+  --bg:#13121c;--card:#1c1b29;--text:#f1f0fa;--muted:#9c99b3;--line:#2a2938;
+  /* Lighter accent for contrast on dark */
+  --accent:#8f73ff;--accent-soft:#2d2750;
+  /* Dark stat card backgrounds */
+  --c1:#272246;--c2:#1b3328;--c3:#1b2e44;--c4:#40291a;
+  /* Brighter icon colors; color-scheme makes form controls dark too */
+  --i1:#a994ff;--i2:#4fd394;--i3:#6db4f5;--i4:#f59a5e;color-scheme:dark}}
+/* Dark theme when the user toggles it manually (data-theme="dark") */
+:root[data-theme="dark"]{
+  /* Dark base colors */
+  --bg:#13121c;--card:#1c1b29;--text:#f1f0fa;--muted:#9c99b3;--line:#2a2938;
+  /* Lighter accent for contrast on dark */
+  --accent:#8f73ff;--accent-soft:#2d2750;
+  /* Dark stat card backgrounds */
+  --c1:#272246;--c2:#1b3328;--c3:#1b2e44;--c4:#40291a;
+  /* Brighter icon colors and dark form controls */
+  --i1:#a994ff;--i2:#4fd394;--i3:#6db4f5;--i4:#f59a5e;color-scheme:dark}
+/* Reset: include padding in sizes and remove default margins */
+*{box-sizing:border-box;margin:0}
+/* Keep scroll targets below the notch area */
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+/* Page background, text color, font, and full-height body */
+body{background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;min-height:100vh}
+/* Buttons: inherit font/color, remove default look, show pointer cursor */
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* Visible outline for keyboard focus on buttons and inputs */
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Main container: phone-width, centered, with padding */
+.app{max-width:430px;margin:0 auto;padding:14px 18px 40px}
+/* Top bar: row layout with gaps */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+/* Icon button: 40px rounded square with centered icon */
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+/* Icon button SVG: size and line style (outline icons) */
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Search box: fills remaining space, rounded, with border */
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;height:40px}
+/* Search icon: small and muted */
+.search svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;flex:none}
+/* Search input: borderless, transparent, full width */
+.search input{border:0;background:none;color:var(--text);font:inherit;font-size:14px;width:100%;outline:0}
+/* Add button: accent background with white icon */
+.add{background:var(--accent);color:#fff}
+/* Hero section: greeting on the left, progress ring on the right */
+.hero{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+/* Date label: small uppercase muted text */
+.date{font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+/* Greeting heading: large, bold, tight spacing */
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:4px 0}
+/* Subtitle text under the greeting */
+.sub{font-size:13px;color:var(--muted)}
+/* Ring container: fixed 54px square, positioned for the centered label */
+.ring{position:relative;width:54px;height:54px;flex:none}
+/* Ring SVG: rotated so progress starts at the top */
+.ring svg{width:54px;height:54px;transform:rotate(-90deg)}
+/* Percentage label centered over the ring */
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--accent)}
+/* Stats grid: two equal columns */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+/* Stat card: rounded box stacking its content vertically */
+.stat{border-radius:18px;padding:14px;text-align:left;min-height:118px;display:flex;flex-direction:column;gap:6px}
+/* Stat label row: icon next to title */
+.stat .l{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+/* Stat icon: size and outline style */
+.stat .l svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Stat value: big bold number */
+.stat .v{font-size:28px;font-weight:700;letter-spacing:-.02em}
+/* Small unit next to the value (e.g. minutes) */
+.stat .v small{font-size:14px;font-weight:500;opacity:.6;margin-left:2px}
+/* Stat note: small muted text pushed to the bottom */
+.stat .n{font-size:11px;color:var(--muted);margin-top:auto}
+/* Stat card colors 1 and 2 (background + icon/label color) */
+.s1{background:var(--c1);color:var(--i1)}.s2{background:var(--c2);color:var(--i2)}
+/* Stat card colors 3 and 4 */
+.s3{background:var(--c3);color:var(--i3)}.s4{background:var(--c4);color:var(--i4)}
+/* Values use the normal text color instead of the card color */
+.s1 .v,.s2 .v,.s3 .v,.s4 .v{color:var(--text)}
+/* Progress bar track: thin rounded bar pinned to the bottom */
+.bar{height:5px;border-radius:5px;background:rgba(109,74,234,.18);overflow:hidden;margin-top:auto}
+/* Progress bar fill: width is set by JS and animates */
+.bar i{display:block;height:100%;background:var(--i1);border-radius:5px;transition:width .4s}
+/* Water dots row: evenly spaced, pinned to the bottom */
+.dots{display:flex;gap:4px;margin-top:auto}
+/* Each dot: faint blue bar */
+.dots i{flex:1;height:4px;border-radius:4px;background:rgba(43,127,209,.22)}
+/* Filled dot: solid blue */
+.dots i.on{background:var(--i3)}
+/* Panel: white rounded card with border */
+.panel{background:var(--card);border-radius:20px;padding:18px;border:1px solid var(--line)}
+/* Panel header: title left, action right */
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+/* Panel title */
+.ph h2{font-size:18px;font-weight:600}
+/* Panel subtitle: small muted text */
+.ph p{font-size:12px;color:var(--muted)}
+/* Panel header button (e.g. "View all"): accent colored */
+.ph button{color:var(--accent);font-size:13px;font-weight:500}
+/* Lists: remove bullets and padding */
+ul{list-style:none;padding:0}
+/* List item: row layout with a divider line below */
+li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+/* No divider under the last item */
+li:last-child{border:0}
+/* Task checkbox: round button with a border */
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff;transition:background .2s}
+/* Checkmark icon: hidden until the task is done */
+.chk svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+/* Completed task: filled accent checkbox */
+li.done .chk{background:var(--accent);border-color:var(--accent)}
+/* Completed task: show the checkmark */
+li.done .chk svg{opacity:1}
+/* Text block: takes remaining space, can shrink, left aligned */
+.tx{flex:1;min-width:0;text-align:left}
+/* Title text on its own line */
+.tx b{display:block;font-size:14px;font-weight:500}
+/* Secondary text (time, details) */
+.tx span{font-size:11px;color:var(--muted)}
+/* Completed task title: struck through and muted */
+li.done .tx b{text-decoration:line-through;color:var(--muted)}
+/* Delete button: muted with small padding */
+.del{color:var(--muted);padding:4px}
+/* Trash icon: size and outline style */
+.del svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Delete button turns red on hover */
+.del:hover{color:#e0453b}
+/* "No tasks" message: centered and muted */
+.empty{padding:18px 0;text-align:center;color:var(--muted);font-size:13px}
+
+/* Section spacing between panels */
+.sec{margin-top:16px}
+/* Pill badge: small rounded label */
+.pill{font-size:11px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+/* Streak pill: orange variant */
+.pill.streak{background:var(--c4);color:var(--i4)}
+/* Habit row: icon plus text */
+.habit{display:flex;align-items:center;gap:12px;margin:12px 0 14px}
+/* Habit title */
+.habit b{display:block;font-size:14px;font-weight:600}
+/* Habit subtitle */
+.habit span{font-size:11px;color:var(--muted)}
+/* Habit icon: soft purple rounded square */
+.hicon{width:36px;height:36px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+/* Habit icon SVG: size and outline style */
+.hicon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Week grid: 7 equal columns, one per day */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+/* Day column: checkbox above a small label */
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+/* Day checkbox: square with rounded corners */
+.day .box{width:100%;max-width:36px;aspect-ratio:1;border-radius:9px;border:1.5px solid var(--line);display:grid;place-items:center;color:#fff;transition:background .2s}
+/* Day checkmark: hidden until checked */
+.day .box svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+/* Checked day: filled accent box */
+.day.on .box{background:var(--accent);border-color:var(--accent)}
+/* Checked day: show the checkmark */
+.day.on .box svg{opacity:1}
+/* Focus timer dial: centered square container */
+.dial{position:relative;width:190px;height:190px;margin:16px auto}
+/* Dial SVG: fills the container, rotated so progress starts at top */
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+/* Timer arc: smooth linear animation each second */
+#farc{transition:stroke-dashoffset 1s linear}
+/* Dial text: centered over the ring */
+.dt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+/* Time digits: big, with equal-width numbers to avoid jitter */
+.dt b{font-size:38px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+/* Timer status text */
+.dt span{font-size:11px;color:var(--muted)}
+/* Focus buttons row */
+.fbtns{display:flex;gap:10px}
+/* Focus button: tall, rounded, content centered */
+.fbtns button{height:44px;border-radius:12px;font-weight:500;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+/* Primary button: fills space, inverted colors */
+.primary{flex:1;background:var(--text);color:var(--bg)}
+/* Primary button icon: small solid shape */
+.primary svg{width:16px;height:16px;fill:currentColor}
+/* Ghost button: outlined, no fill */
+.ghost{padding:0 20px;border:1px solid var(--line)}
+/* Goal item: stacked layout (details above progress bar) */
+.goal{flex-direction:column;align-items:stretch;gap:8px}
+/* Goal button: full-width row with icon, text, percent */
+.goal button{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+/* Goal icon box: rounded square (colors set by JS) */
+.gi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:600}
+/* Goal icon SVG: size and outline style */
+.gi svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Goal subtext on its own line */
+.goal .tx span{display:block}
+/* Goal percentage text */
+.gp{font-size:13px;font-weight:600}
+/* Goal progress track: thin rounded bar */
+.track{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+/* Goal progress fill: width/color set by JS, animates */
+.track i{display:block;height:100%;border-radius:4px;transition:width .4s}
+
+/* "Add task" link: full-width centered accent button */
+.addlink{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:14px 0 2px;color:var(--accent);font-size:13px;font-weight:500}
+/* Add link icon: small plus */
+.addlink svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+/* Task time text in a warm brown color */
+li .tx span{color:#b7763d}
+/* Side menu: fixed left panel, aligned to the app column, hidden off-screen by default */
+.side{position:fixed;top:0;bottom:0;left:calc(50% - min(50vw,215px));width:min(78vw,264px);background:#1c1b2e;color:#e9e8f5;z-index:30;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px;transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+/* Open state: slide in and become visible */
+.side.open{transform:none;visibility:visible;transition:transform .25s}
+/* Scrim: dark overlay behind the menu, invisible and non-clickable by default */
+.scrim{position:fixed;top:0;bottom:0;left:calc(50% - min(50vw,215px));width:min(100vw,430px);background:rgba(8,8,18,.5);z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+/* Open scrim: fade in and accept clicks */
+.scrim.open{opacity:1;pointer-events:auto}
+/* Brand row at the top of the menu */
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;margin-bottom:18px}
+/* Logo: accent rounded square */
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff}
+/* Logo icon: size and outline style */
+.logo svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+/* Menu group heading: tiny uppercase label */
+.grp{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8b89a6;margin:14px 8px 6px}
+/* Menu link: full-width row with icon, label, badge */
+.nav{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:10px;font-size:14px;color:#d6d5e8;text-align:left}
+/* Menu icon: size and outline style */
+.nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Menu label takes remaining space, pushing the badge right */
+.nav span{flex:1}
+/* Count badge: small rounded tag (non-italic) */
+.nav em{font-style:normal;font-size:11px;background:#3a3860;border-radius:7px;padding:1px 7px}
+/* Hover/active menu item: light highlight and white text */
+.nav:hover,.nav.active{background:rgba(255,255,255,.09);color:#fff}
+/* Menu footer: pushed to the bottom with a top divider */
+.sfoot{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+/* User row: avatar plus name */
+.me{display:flex;align-items:center;gap:10px;padding:10px 6px 0}
+/* Avatar: lilac circle with initials */
+.av{width:32px;height:32px;border-radius:50%;background:#c9bdff;color:#2a1f6b;display:grid;place-items:center;font-size:11px;font-weight:600}
+/* User name and small subtext */
+.me b{display:block;font-size:13px;font-weight:500}.me small{font-size:11px;color:#8b89a6}
+/* Dialog (add-task popup): rounded card centered on screen */
+dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,340px);background:var(--card);color:var(--text);margin:auto;font-family:inherit}
+/* Dark overlay behind the dialog */
+dialog::backdrop{background:rgba(8,8,18,.55)}
+/* Dialog header: title left, close button right */
+.mh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+/* Dialog small label: tiny uppercase muted text */
+.mh small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* Dialog title */
+.mh h2{font-size:20px;font-weight:600}
+/* Close button: small bordered square */
+.mx{width:34px;height:34px;border:1px solid var(--line)}
+/* Form labels: block text with top spacing */
+dialog label{display:block;font-size:12px;font-weight:500;margin-top:12px}
+/* Form fields: full-width rounded inputs and selects */
+dialog input,dialog select{display:block;width:100%;height:42px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 12px;font:inherit;font-size:14px}
+/* Focused input gets an accent border */
+dialog input:focus{border-color:var(--accent)}
+/* Dialog footer: buttons aligned right */
+.mf{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+/* Footer buttons: tall, rounded, icon plus text */
+.mf button{height:42px;padding:0 16px;border-radius:12px;display:flex;align-items:center;gap:6px;font-weight:500;font-size:14px}
+/* Submit button: accent colored, natural width */
+.mf .primary{flex:none;background:var(--accent);color:#fff}
+/* Submit button icon: size and outline style */
+.mf .primary svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4}
+/* Respect users who prefer reduced motion: disable menu animations */
+@media (prefers-reduced-motion:reduce){.side,.scrim{transition:none}}
