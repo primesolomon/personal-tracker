@@ -263,7 +263,7 @@ renderWeek();
 
 /* Focus timer */
 // TOTAL = 25 minutes in seconds; C = circumference of the progress ring
-const TOTAL = 25 * 60, C = 326.7;
+const TOTAL = 30 * 60, C = 326.7;
 // left = seconds remaining; ft = interval id (null = not running)
 let left = TOTAL, ft = null;
 // Format seconds as MM:SS
@@ -298,7 +298,7 @@ $('fstart').onclick = () => {
     // Count down one second and redraw
     left--; drawFocus();
     // When done: stop, update labels, add 25 minutes to tracked time
-    if(left <= 0){ left = 0; drawFocus(); stopFocus('Session complete'); $('fstart').querySelector('span').textContent = 'Start again'; mins += 25; render(); }
+    if(left <= 0){ left = 0; drawFocus(); stopFocus('Session complete'); $('fstart').querySelector('span').textContent = 'Start again'; mins += 30; render(); }
   }, 1000);
 };
 // Reset button: back to 25:00 and stop
@@ -341,3 +341,243 @@ $('goals').addEventListener('click', e => {
 });
 // First draw of the goals
 renderGoals();
+/* ==========================
+   CALENDAR
+========================== */
+/* ==========================
+   MINI CALENDAR
+========================== */
+/* ==========================
+   MINI CALENDAR
+========================== */
+
+const monthNames = [
+    "JAN","FEB","MAR","APR","MAY","JUN",
+    "JUL","AUG","SEP","OCT","NOV","DEC"
+];
+
+const weekdayNames = [
+    "MON",
+    "TUE",
+    "WED",
+    "THU",
+    "FRI",
+    "SAT",
+    "SUN"
+];
+
+// Current date
+let currentDate = new Date();
+
+let currentMonth = currentDate.getMonth();
+let currentYear = currentDate.getFullYear();
+
+// Today's date selected by default
+let selectedCalendarDay = store.get(
+    'selectedCalendarDay',
+    currentDate.getDate()
+);
+
+// Saved notes
+let calendarNotes = store.get(
+    'calendarNotes',
+    {}
+);
+
+/* Draw calendar */
+function renderMiniCalendar(){
+
+    const calendar = $('miniCalendar');
+
+    if(!calendar) return;
+
+    const daysInMonth = new Date(
+        currentYear,
+        currentMonth + 1,
+        0
+    ).getDate();
+
+    let firstDayOffset =
+        new Date(currentYear,currentMonth,1)
+        .getDay();
+
+    // Convert Sunday-first to Monday-first
+    firstDayOffset =
+        firstDayOffset === 0
+            ? 6
+            : firstDayOffset - 1;
+
+    let html = '';
+
+    // Empty spaces before day 1
+    for(let i = 0; i < firstDayOffset; i++){
+        html += `
+            <div class="calendar-empty"></div>
+        `;
+    }
+
+    // Month days
+    for(let day = 1; day <= daysInMonth; day++){
+
+        html += `
+            <div
+                class="cal-cell ${
+                    day === selectedCalendarDay
+                    ? 'cal-active'
+                    : ''
+                }"
+                data-day="${day}"
+            >
+                ${day}
+            </div>
+        `;
+    }
+
+    calendar.innerHTML = html;
+
+    updateCalendarInfo();
+}
+
+/* Update card information */
+function updateCalendarInfo(){
+
+    if($('selectedDate')){
+        $('selectedDate').textContent =
+            selectedCalendarDay;
+    }
+
+    if($('calMonth')){
+        $('calMonth').textContent =
+            monthNames[currentMonth];
+    }
+
+    const dateObj = new Date(
+        currentYear,
+        currentMonth,
+        selectedCalendarDay
+    );
+
+    let dayIndex = dateObj.getDay();
+
+    dayIndex =
+        dayIndex === 0
+            ? 6
+            : dayIndex - 1;
+
+    if($('dayName')){
+        $('dayName').textContent =
+            weekdayNames[dayIndex];
+    }
+
+    if($('eventText')){
+        $('eventText').textContent =
+            calendarNotes[selectedCalendarDay]
+            || `Selected day ${selectedCalendarDay}`;
+    }
+}
+
+/* Click a date */
+document.addEventListener('click', e => {
+
+    const cell =
+        e.target.closest('.cal-cell');
+
+    if(!cell) return;
+
+    selectedCalendarDay =
+        Number(cell.dataset.day);
+
+    store.set(
+        'selectedCalendarDay',
+        selectedCalendarDay
+    );
+
+    renderMiniCalendar();
+});
+
+/* Double-click to add note */
+document.addEventListener('dblclick', e => {
+
+    const cell =
+        e.target.closest('.cal-cell');
+
+    if(!cell) return;
+
+    const day =
+        Number(cell.dataset.day);
+
+    const note = prompt(
+        `Add note for ${day}`,
+        calendarNotes[day] || ''
+    );
+
+    if(note === null) return;
+
+    calendarNotes[day] = note;
+
+    store.set(
+        'calendarNotes',
+        calendarNotes
+    );
+
+    selectedCalendarDay = day;
+
+    store.set(
+        'selectedCalendarDay',
+        selectedCalendarDay
+    );
+
+    renderMiniCalendar();
+});
+
+/* Draw calendar */
+renderMiniCalendar();
+
+/* chatbox */
+const gptMessage = document.getElementById("gptMessage");
+const gptSend = document.getElementById("gptSend");
+
+if(gptMessage){
+
+    gptMessage.addEventListener("input",()=>{
+
+        gptMessage.style.height = "auto";
+
+        gptMessage.style.height =
+            gptMessage.scrollHeight + "px";
+
+        gptSend.style.display =
+            gptMessage.value.trim()
+            ? "flex"
+            : "none";
+    });
+
+}
+
+/* mood tracker */
+const moodBtns = document.querySelectorAll(".mood-btn");
+const currentMood = document.getElementById("currentMood");
+
+const savedMood = localStorage.getItem("todayMood");
+
+if(savedMood){
+    currentMood.textContent = `Today's Mood: ${savedMood}`;
+}
+
+moodBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+
+        const mood = btn.dataset.mood;
+
+        localStorage.setItem("todayMood", mood);
+
+        currentMood.textContent =
+            `Today's Mood: ${mood}`;
+
+        moodBtns.forEach(b =>
+            b.classList.remove("active")
+        );
+
+        btn.classList.add("active");
+    });
+});

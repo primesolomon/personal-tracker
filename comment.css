@@ -277,3 +277,259 @@ dialog input:focus{border-color:var(--accent)}
 .mf .primary svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4}
 /* Respect users who prefer reduced motion: disable menu animations */
 @media (prefers-reduced-motion:reduce){.side,.scrim{transition:none}}
+/* ==========================
+   MINI CALENDAR CARD
+========================== */
+.calendar-card{
+    background:var(--card);
+    border-radius:18px;
+    padding:12px;
+    min-height:118px;
+
+    display:flex;
+    gap:10px;
+
+    overflow:hidden;
+}
+
+.calendar-left{
+    width:40%;
+    flex-shrink:0;
+}
+
+.cal-day{
+    font-size:10px;
+    font-weight:700;
+    color:#4bff90;
+}
+
+.cal-date{
+    font-size:34px;
+    font-weight:700;
+    line-height:1;
+    color:var(--text);
+}
+
+.cal-event{
+    font-size:9px;
+    color:var(--accent);
+
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.calendar-right{
+    flex:1;
+}
+
+.cal-month{
+    text-align:center;
+    font-size:10px;
+    font-weight:700;
+    color:#ff614b;
+    margin-bottom:4px;
+}
+
+.cal-weekdays{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    text-align:center;
+    font-size:7px;
+    font-weight:700;
+    margin-bottom:3px;
+}
+
+.cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:1px;
+}
+
+.cal-cell{
+    width:12px;
+    height:12px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    margin:auto;
+
+    font-size:7px;
+    font-weight:600;
+
+    border-radius:50%;
+}
+
+.cal-active{
+    background:#ff533d;
+    color:white;
+}
+/* your current CSS ends here */
+
+@media (prefers-reduced-motion:reduce){
+    .side,.scrim{
+        transition:none
+    }
+}
+
+/* ==========================
+   MINI CALENDAR FIX
+========================== */
+
+.cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(12px,1fr));
+    gap:2px;
+    width:100%;
+}
+
+.cal-cell{
+    width:16px;
+    height:16px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    margin:auto;
+
+    font-size:8px;
+    font-weight:700;
+
+    color:var(--text);
+    border-radius:50%;
+}
+
+.cal-active{
+    background:#ff533d;
+    color:white;
+}
+.calendar-card{
+    grid-column: span 2;
+}
+
+/* chatbox */
+/* ==========================
+   CHATGPT CARD
+========================== */
+
+.gpt-card{
+    grid-column: span 2;
+
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 12px;
+
+    min-height: 118px;
+    height: auto;
+
+    overflow: visible;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 100%;
+}
+
+.gpt-input{
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+
+    background: transparent;
+    color: var(--text);
+
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.4;
+
+    min-height: 40px;
+    max-height: 160px;
+
+    overflow-y: auto;
+
+    display: block;
+    box-sizing: border-box;
+}
+
+.gpt-input::placeholder{
+    color: var(--muted);
+}
+
+.gpt-actions{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gpt-attach{
+    width: 28px;
+    height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--muted);
+    font-size: 18px;
+}
+
+.gpt-search{
+    background: var(--c3);
+    color: var(--i3);
+
+    padding: 6px 14px;
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gpt-send{
+    margin-left: auto;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 50%;
+
+    background: var(--accent);
+    color: white;
+
+    display: none;
+
+    justify-content: center;
+    align-items: center;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* mood tracker */
+/* ==========================
+   MOOD TRACKER CARD
+========================== */
+
+.mood-card{
+    grid-column: span 2;
+
+    background: vgar(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 12px;
+
+    min-height: 118px;   /* same as calendar */
+    height: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 100%;
+    overflow: visible;
+}
