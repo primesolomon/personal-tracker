@@ -518,7 +518,7 @@ dialog input:focus{border-color:var(--accent)}
 .mood-card{
     grid-column: span 2;
 
-    background: vgar(--card);
+    background: var(--card);
     border: 1px solid var(--line);
     border-radius: 18px;
     padding: 12px;
@@ -532,4 +532,275 @@ dialog input:focus{border-color:var(--accent)}
 
     width: 100%;
     overflow: visible;
+}
+/* ==========================
+   BUDDY COMPANION CARD
+========================== */
+
+.buddy-card{
+    grid-column: span 2;
+
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+
+    padding: 18px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    min-height: 340px;
+
+    text-align: center;
+
+    overflow: hidden;
+}
+
+.buddy-top{
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 20px;
+}
+
+.buddy-top h3{
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#buddyLevel{
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.buddy-character{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    flex: 1;
+}
+
+/* BODY */
+
+.buddy-body{
+    position: relative;
+
+    width: 160px;
+    height: 190px;
+
+    background: #ffd54f;
+
+    border-radius: 80px;
+
+    transition: all .4s ease;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,.15);
+}
+
+/* EYES */
+
+.buddy-eye{
+    position: absolute;
+
+    width: 22px;
+    height: 22px;
+
+    background: #111;
+
+    border-radius: 50%;
+
+    top: 60px;
+
+    animation: blink 5s infinite;
+}
+
+.left-eye{
+    left: 45px;
+}
+
+.right-eye{
+    right: 45px;
+}
+
+/* MOUTH */
+
+.buddy-mouth{
+    position: absolute;
+
+    width: 60px;
+    height: 30px;
+
+    left: 50%;
+    bottom: 45px;
+
+    transform: translateX(-50%);
+
+    border-bottom: 5px solid #111;
+
+    border-radius: 50%;
+}
+
+/* MESSAGE */
+
+#buddyText{
+    margin-top: 15px;
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    max-width: 220px;
+}
+
+/* XP BAR */
+
+.buddy-xp{
+    width: 100%;
+
+    height: 8px;
+
+    background: var(--line);
+
+    border-radius: 999px;
+
+    overflow: hidden;
+
+    margin-top: 15px;
+}
+
+#buddyXpFill{
+    width: 15%;
+    height: 100%;
+
+    background: var(--accent);
+
+    transition: width .4s ease;
+}
+
+/* HAPPY */
+
+.buddy-happy{
+    transform: translateY(0);
+}
+
+/* SAD */
+
+.buddy-sad{
+    background: #e6c84e;
+}
+
+/* STRESSED */
+
+.buddy-stressed{
+    background: #ffb347;
+}
+
+/* BLINK ANIMATION */
+
+@keyframes blink{
+    0%,48%,52%,100%{
+        transform: scaleY(1);
+    }
+
+    50%{
+        transform: scaleY(.1);
+    }
+}
+.buddy-card{
+    grid-column:span 2;
+
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+
+    padding:18px;
+
+    min-height:320px;
+}
+
+.buddy-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.buddy-character{
+    display:flex;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.buddy-face{
+    width:150px;
+    height:150px;
+
+    background:#ffd54f;
+
+    border-radius:50%;
+
+    position:relative;
+}
+
+.eye{
+    width:20px;
+    height:20px;
+
+    background:black;
+    border-radius:50%;
+
+    position:absolute;
+    top:55px;
+}
+
+.left-eye{
+    left:45px;
+}
+
+.right-eye{
+    right:45px;
+}
+
+.mouth{
+    width:50px;
+    height:25px;
+
+    border-bottom:5px solid black;
+
+    position:absolute;
+
+    left:50%;
+    bottom:35px;
+
+    transform:translateX(-50%);
+}
+
+.buddy-info{
+    text-align:center;
+    margin-top:20px;
+}
+
+.xp-bar{
+    width:100%;
+    height:8px;
+
+    background:var(--line);
+
+    border-radius:20px;
+
+    margin-top:12px;
+}
+
+#buddyXpFill{
+    width:20%;
+    height:100%;
+
+    background:var(--accent);
+
+    border-radius:20px;
 }

@@ -579,5 +579,97 @@ moodBtns.forEach(btn => {
         );
 
         btn.classList.add("active");
+        console.log("Mood selected: - comment.js:582", mood);
+
+        updateBuddyMood(mood);
+
     });
 });
+function updateBuddyMood(mood){
+
+    const buddyFace =
+        document.getElementById("buddyFace");
+
+    const buddyText =
+        document.getElementById("buddyStatus");
+
+    const buddyMouth =
+        document.getElementById("buddyMouth");
+
+    if(!buddyFace) return;
+
+    if(mood === "😊"){
+
+        buddyFace.style.background =
+            "#ffd54f";
+
+        buddyMouth.style.borderTop =
+            "none";
+
+        buddyMouth.style.borderBottom =
+            "5px solid #111";
+
+        buddyText.textContent =
+            "Looking cheerful today!";
+    }
+
+    else if(mood === "🙂"){
+
+        buddyFace.style.background =
+            "#ffe082";
+
+        buddyText.textContent =
+            "Feeling pretty good.";
+    }
+
+    else if(mood === "😐"){
+
+        buddyFace.style.background =
+            "#bdbdbd";
+
+        buddyText.textContent =
+            "Taking it one step at a time.";
+
+        buddyMouth.style.borderTop =
+            "none";
+
+        buddyMouth.style.borderBottom =
+            "2px solid #111";
+    }
+
+    else if(mood === "😔"){
+
+        buddyFace.style.background =
+            "#90a4ae";
+
+        buddyText.textContent =
+            "Need a little encouragement.";
+
+        buddyMouth.style.borderBottom =
+            "none";
+
+        buddyMouth.style.borderTop =
+            "5px solid #111";
+    }
+
+    else if(mood === "😡"){
+
+        buddyFace.style.background =
+            "#ff8a65";
+
+        buddyText.textContent =
+            "Take a breath. You've got this.";
+
+        buddyMouth.style.borderBottom =
+            "none";
+
+        buddyMouth.style.borderTop =
+            "5px solid #111";
+    }
+}
+if(savedMood){
+    currentMood.textContent =
+        `Today's Mood: ${savedMood}`;
+
+    updateBuddyMood(savedMood);
+}
