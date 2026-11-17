@@ -673,3 +673,93 @@ if(savedMood){
 
     updateBuddyMood(savedMood);
 }
+
+/*chat message*/
+const chatMessages =
+    document.getElementById("chatMessages");
+
+function addMessage(text,type){
+
+    const msg =
+        document.createElement("div");
+
+    msg.className =
+        type === "user"
+            ? "user-msg"
+            : "bot-msg";
+
+    msg.textContent = text;
+
+    chatMessages.appendChild(msg);
+
+    chatMessages.scrollTop =
+        chatMessages.scrollHeight;
+}
+
+/*ai assistant brain*/
+function getAIReply(message){
+
+    message = message.toLowerCase();
+
+    if(message.includes("mood")){
+
+        const mood =
+            localStorage.getItem("todayMood")
+            || "none";
+
+        return `Your mood today is ${mood}`;
+    }
+
+    if(message.includes("water")){
+
+        return `You have drunk ${water} glasses of water today.`;
+    }
+
+    if(message.includes("streak")){
+
+        return `Current streak is ${streak} days 🔥`;
+    }
+
+    if(message.includes("task")){
+
+        const done =
+            tasks.filter(t=>t.done).length;
+
+        return `${done} of ${tasks.length} tasks are completed.`;
+    }
+
+    if(message.includes("focus")){
+
+        return `You have logged ${mins} minutes of focus time.`;
+    }
+
+    if(message.includes("hello")){
+
+        return "Hello Solomon 👋";
+    }
+
+    return "I don't know that yet, but I'm learning.";
+}
+
+/*send btn*/
+gptSend.addEventListener("click",()=>{
+
+    const text =
+        gptMessage.value.trim();
+
+    if(!text) return;
+
+    addMessage(text,"user");
+
+    const reply =
+        getAIReply(text);
+
+    setTimeout(()=>{
+
+        addMessage(reply,"bot");
+
+    },500);
+
+    gptMessage.value = "";
+    gptMessage.style.height = "auto";
+});
