@@ -45,9 +45,9 @@ store.set('streak', streak);
 store.set('bestStreak', bestStreak);
 store.set('lastVisit', today);
 let tasks = store.get('tasks', [
-  { id: 1, t: 'Morning exercise', time: '7:00 AM', done: false },
-  { id: 2, t: 'Read 20 pages', time: '6:30 PM', done: false },
-  { id: 3, t: 'Coding and developement pratice', time: '10:00 AM', done: false },
+  { id: 1, t: 'Daily activation & music', time: '7:00 AM', done: false },
+  { id: 2, t: 'Read 20 pages', time: '7:30 PM', done: false },
+  { id: 3, t: 'Coding and developement pratice', time: '8:00 AM', done: false },
   { id: 4, t: 'Accounting classes & revision', time: '5:30 PM', done: false },
   { id: 5, t: 'Improve on techstach', time: '4:00 PM', done: false }
 ]);
@@ -315,9 +315,10 @@ const ICONS = {
 };
 // Goals: n=name, u=unit, t=total, p=percent done, i=icon, c=color
 let goals = store.get('goals2', [
-  {n:'Ship portfolio v2',u:'milestones',t:5,p:60,i:'code',c:'#6d4aea'},
-  {n:'MVP launch',u:'tasks',t:10,p:70,i:'rocket',c:'#e0702b'},
-  {n:'JavaScript course',u:'lessons',t:24,p:75,i:'book',c:'#1f9d62'}
+  {n:'Software engineering practice',u:'days',t:5,p:0,i:'code',c:'#6d4aea'},
+  {n:'Tech knowledge +',u:'tasks',t:10,p:0,i:'rocket',c:'#e0702b'},
+  {n:'Current short course',u:'lessons',t:24,p:0,i:'book',c:'#1f9d62'},
+  {n:'Personal project work',u:'days',t:5,p:0,i:'code',c:'#e11b77'},
 ]);
 // Draw the goals list
 function renderGoals(){
@@ -579,7 +580,7 @@ moodBtns.forEach(btn => {
         );
 
         btn.classList.add("active");
-        console.log("Mood selected: - comment.js:582", mood);
+        console.log("Mood selected: - comment.js:583", mood);
 
         updateBuddyMood(mood);
 

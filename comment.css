@@ -1,13 +1,13 @@
 /* Light theme variables, defined on the root so every element can use them */
 :root{
   /* Page background, card background, main text, muted text, border lines */
-  --bg:#f6f6fb;--card:#fff;--text:#1d1b2e;--muted:#8a879c;--line:#ececf4;
+  --bg: #adb5bd;--card:#fff;--text:#1d1b2e;--muted:#8a879c;--line:#8fe5ae;
   /* Main purple accent and its soft tint */
-  --accent:#6d4aea;--accent-soft:#e9e3ff;
+  --accent:#2e1e30;--accent-soft:#c0bad7;
   /* Pastel backgrounds for the four stat cards */
   --c1:#ece8ff;--c2:#dff5e8;--c3:#dcecfb;--c4:#fde9dc;
   /* Matching icon/text colors for the stat cards */
-  --i1:#6d4aea;--i2:#1f9d62;--i3:#2b7fd1;--i4:#e0702b;
+  --i1:#2a9d8f;--i2:#1f9d62;--i3:#2b7fd1;--i4:#e0702b;
   /* Border-box sizing, plus padding to stay clear of phone notches/bars */
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -18,7 +18,7 @@
   /* Lighter accent for contrast on dark */
   --accent:#8f73ff;--accent-soft:#2d2750;
   /* Dark stat card backgrounds */
-  --c1:#272246;--c2:#1b3328;--c3:#1b2e44;--c4:#40291a;
+  --c1:#c77dff;--c2:#1b3328;--c3:#00b4d8;--c4:#40291a;
   /* Brighter icon colors; color-scheme makes form controls dark too */
   --i1:#a994ff;--i2:#4fd394;--i3:#6db4f5;--i4:#f59a5e;color-scheme:dark}}
 /* Dark theme when the user toggles it manually (data-theme="dark") */
@@ -28,7 +28,7 @@
   /* Lighter accent for contrast on dark */
   --accent:#8f73ff;--accent-soft:#2d2750;
   /* Dark stat card backgrounds */
-  --c1:#272246;--c2:#1b3328;--c3:#1b2e44;--c4:#40291a;
+  --c1:#08f337;--c2:#1b3328;--c3:#1b2e44;--c4:#40291a;
   /* Brighter icon colors and dark form controls */
   --i1:#a994ff;--i2:#4fd394;--i3:#6db4f5;--i4:#f59a5e;color-scheme:dark}
 /* Reset: include padding in sizes and remove default margins */
@@ -238,7 +238,7 @@ li .tx span{color:#b7763d}
 /* Menu label takes remaining space, pushing the badge right */
 .nav span{flex:1}
 /* Count badge: small rounded tag (non-italic) */
-.nav em{font-style:normal;font-size:11px;background:#3a3860;border-radius:7px;padding:1px 7px}
+.nav em{font-style:normal;font-size:11px;background:#be1b96;border-radius:7px;padding:1px 7px}
 /* Hover/active menu item: light highlight and white text */
 .nav:hover,.nav.active{background:rgba(255,255,255,.09);color:#fff}
 /* Menu footer: pushed to the bottom with a top divider */
