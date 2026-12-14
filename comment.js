@@ -19,31 +19,32 @@ const lastReset = localStorage.getItem('lastResetDate');
 /* STREAK TRACKER */
 let streak = store.get('streak', 1);
 let bestStreak = store.get('bestStreak', 1);
-const lastVisit = store.get('lastVisit', null);
+const STREAK_WINDOW_MS = 24 * 60 * 60 * 1000;
+const now = Date.now();
+let lastVisitAt = store.get('streakLastVisitAt', null);
+let lastCountedAt = store.get('streakLastCountedAt', null);
 
-if (lastVisit) {
-  const diffDays = Math.floor(
-    (new Date(today) - new Date(lastVisit)) /
-    (1000 * 60 * 60 * 24)
-  );
-
-  if (diffDays === 1) {
-    streak++;
-  } else if (diffDays > 1) {
-    if (streak > bestStreak) {
-      bestStreak = streak;
-    }
+if (!Number.isFinite(lastVisitAt) || !Number.isFinite(lastCountedAt) || lastVisitAt < lastCountedAt) {
+  // Start the rolling window on upgrade without discarding the saved streak.
+  lastVisitAt = now;
+  lastCountedAt = now;
+} else if (now >= lastVisitAt) {
+  if (now - lastVisitAt > STREAK_WINDOW_MS) {
+    bestStreak = Math.max(bestStreak, streak);
     streak = 1;
+    lastCountedAt = now;
+  } else if (now - lastCountedAt >= STREAK_WINDOW_MS) {
+    streak++;
+    lastCountedAt = now;
   }
+  lastVisitAt = now;
 }
 
-if (streak > bestStreak) {
-  bestStreak = streak;
-}
-// Update streak display
+bestStreak = Math.max(bestStreak, streak);
 store.set('streak', streak);
 store.set('bestStreak', bestStreak);
-store.set('lastVisit', today);
+store.set('streakLastVisitAt', lastVisitAt);
+store.set('streakLastCountedAt', lastCountedAt);
 let tasks = store.get('tasks', [
   { id: 1, t: 'Daily activation & music', time: '7:00 AM', done: false },
   { id: 2, t: 'Read 20 pages', time: '7:30 PM', done: false },
@@ -101,6 +102,8 @@ function render(){
   const p = n ? Math.round(d / n * 100) : 0;
   // Show the done and total counts
   $('done').textContent = d; $('total').textContent = n;
+  $('streakCount').textContent = streak;
+  $('bestStreak').textContent = bestStreak;
   // Fill the progress bar to p%
   $('tbar').style.width = p + '%';
   // Show the percentage as text
