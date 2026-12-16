@@ -91,6 +91,15 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:4px 0}
 .s3{background:var(--c3);color:var(--i3)}.s4{background:var(--c4);color:var(--i4)}
 /* Values use the normal text color instead of the card color */
 .s1 .v,.s2 .v,.s3 .v,.s4 .v{color:var(--text)}
+.study-countdown{font-variant-numeric:tabular-nums}
+.study-duration{display:flex;align-items:center;gap:5px;font-size:10px}
+.study-duration input{width:54px;height:28px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);padding:0 6px;font:inherit;font-size:12px}
+.study-set{height:28px;padding:0 8px;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:11px}
+.study-actions{display:flex;gap:6px}
+.study-actions button{flex:1;min-width:0;height:32px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:600}
+.study-actions .primary{background:var(--text);color:var(--bg)}
+.study-timer .n{margin-top:0}
+.study-total{margin-top:auto;font-size:10px;color:var(--muted)}
 /* Progress bar track: thin rounded bar pinned to the bottom */
 .bar{height:5px;border-radius:5px;background:rgba(109,74,234,.18);overflow:hidden;margin-top:auto}
 /* Progress bar fill: width is set by JS and animates */
@@ -164,6 +173,7 @@ li.done .tx b{text-decoration:line-through;color:var(--muted)}
 .day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
 /* Day checkbox: square with rounded corners */
 .day .box{width:100%;max-width:36px;aspect-ratio:1;border-radius:9px;border:1.5px solid var(--line);display:grid;place-items:center;color:#fff;transition:background .2s}
+.day .box:disabled{cursor:not-allowed}
 /* Day checkmark: hidden until checked */
 .day .box svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 /* Checked day: filled accent box */
@@ -172,6 +182,12 @@ li.done .tx b{text-decoration:line-through;color:var(--muted)}
 .day.on .box svg{opacity:1}
 /* Focus timer dial: centered square container */
 .dial{position:relative;width:190px;height:190px;margin:16px auto}
+.focus-duration label{display:block;font-size:12px;font-weight:500}
+.focus-duration-controls{display:flex;gap:8px;margin-top:6px}
+.focus-duration input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 12px;font:inherit;font-size:14px}
+.focus-duration input:focus{border-color:var(--accent)}
+.focus-duration-controls button{min-width:72px;height:42px;border-radius:10px}
+#focusDurationStatus{min-height:1em;margin-top:5px;font-size:11px;color:var(--muted)}
 /* Dial SVG: fills the container, rotated so progress starts at top */
 .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
 /* Timer arc: smooth linear animation each second */
@@ -192,16 +208,31 @@ li.done .tx b{text-decoration:line-through;color:var(--muted)}
 .primary svg{width:16px;height:16px;fill:currentColor}
 /* Ghost button: outlined, no fill */
 .ghost{padding:0 20px;border:1px solid var(--line)}
+/* Admin goal form */
+.admin-desc{font-size:12px;color:var(--muted);margin:-4px 0 14px}
+.admin-form{display:flex;flex-direction:column;gap:12px}
+.admin-form label{display:block;font-size:12px;font-weight:500}
+.admin-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-form input,.admin-form select{display:block;width:100%;height:42px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 12px;font:inherit;font-size:14px}
+.admin-form input:focus,.admin-form select:focus{border-color:var(--accent)}
+.admin-form button{min-height:42px;padding:0 16px;border-radius:12px;font-weight:500}
+.admin-status{min-height:1em;font-size:12px;color:var(--muted)}
 /* Goal item: stacked layout (details above progress bar) */
 .goal{flex-direction:column;align-items:stretch;gap:8px}
 /* Goal button: full-width row with icon, text, percent */
 .goal button{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.goal-controls{display:flex;align-items:center;gap:8px}
+.goal .goal-progress{flex:1;min-width:0}
+.goal .goal-delete{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:8px;border-radius:10px;color:var(--muted)}
+.goal .goal-delete:hover{background:var(--c4);color:var(--i4)}
+.goal .goal-delete svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Goal icon box: rounded square (colors set by JS) */
 .gi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:600}
 /* Goal icon SVG: size and outline style */
 .gi svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Goal subtext on its own line */
 .goal .tx span{display:block}
+.goal-kind{font-size:10px;color:var(--muted)}
 /* Goal percentage text */
 .gp{font-size:13px;font-weight:600}
 /* Goal progress track: thin rounded bar */
@@ -225,10 +256,9 @@ li .tx span{color:#b7763d}
 .scrim.open{opacity:1;pointer-events:auto}
 /* Brand row at the top of the menu */
 .brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;margin-bottom:18px}
-/* Logo: accent rounded square */
-.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff}
-/* Logo icon: size and outline style */
-.logo svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+/* Logo: Figma favicon mark, kept at the existing 34px size */
+.logo{width:34px;height:34px;border-radius:9px;background:#191820;display:grid;place-items:center;color:#ddff50}
+.logo svg{width:25px;height:25px;fill:currentColor}
 /* Menu group heading: tiny uppercase label */
 .grp{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8b89a6;margin:14px 8px 6px}
 /* Menu link: full-width row with icon, label, badge */
@@ -409,6 +439,62 @@ dialog input:focus{border-color:var(--accent)}
 .calendar-card{
     grid-column: span 2;
 }
+.cal-cell{position:relative}
+.cal-cell.has-event::after{
+    content:"";
+    position:absolute;
+    bottom:1px;
+    width:3px;
+    height:3px;
+    border-radius:50%;
+    background:var(--accent);
+}
+.cal-cell.cal-active.has-event::after{background:#fff}
+.calendar-events{
+    grid-column:span 2;
+    background:var(--card);
+    border-radius:18px;
+    padding:12px;
+}
+.calendar-events-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calendar-events-header h3{font-size:14px;font-weight:600}
+#enableReminders{font-size:11px;color:var(--accent)}
+#calendarEventList{list-style:none;padding:0;margin:8px 0}
+#calendarEventList:empty{display:none}
+.calendar-event-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.calendar-event-info{flex:1;min-width:0}
+.calendar-event-info b{display:block;font-size:12px;overflow-wrap:anywhere}
+.calendar-event-info span{font-size:10px;color:var(--muted)}
+.calendar-event-delete{color:var(--muted);font-size:11px}
+.calendar-event-delete:hover{color:#e0453b}
+.calendar-event-form{display:grid;gap:8px;margin-top:8px}
+.calendar-event-form label{display:block;font-size:11px;font-weight:500}
+.calendar-event-form input{display:block;width:100%;height:36px;margin-top:4px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);padding:0 10px;font:inherit;font-size:12px}
+.calendar-event-form input:focus{border-color:var(--accent)}
+.calendar-event-controls{display:flex;align-items:flex-end;gap:8px}
+.calendar-event-controls label{flex:1}
+.calendar-event-controls button{height:36px;padding:0 12px;border-radius:9px;font-size:12px}
+#calendarEventStatus,#calendarReminderStatus,.calendar-reminder-help{font-size:10px;color:var(--muted)}
+.reminder-toast{
+    position:fixed;
+    z-index:80;
+    left:50%;
+    bottom:20px;
+    transform:translateX(-50%);
+    width:min(92vw,400px);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--card);
+    color:var(--text);
+    box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+.reminder-toast[hidden]{display:none}
+.reminder-toast button{flex:none;color:var(--accent);font-size:12px}
 
 /* chatbox */
 /* ==========================

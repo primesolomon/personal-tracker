@@ -16,35 +16,44 @@ const today = new Date().toDateString();
 // Check when tasks were last reset
 const lastReset = localStorage.getItem('lastResetDate');
 
-/* STREAK TRACKER */
-let streak = store.get('streak', 1);
-let bestStreak = store.get('bestStreak', 1);
-const STREAK_WINDOW_MS = 24 * 60 * 60 * 1000;
-const now = Date.now();
-let lastVisitAt = store.get('streakLastVisitAt', null);
-let lastCountedAt = store.get('streakLastCountedAt', null);
+/* Movement streak */
+const keyForDate = date =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const todayKey = keyForDate(new Date());
+const savedMovementDays = store.get('movementDays', []);
+const movementDays = new Set(Array.isArray(savedMovementDays)
+  ? savedMovementDays.filter(day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day))
+  : []);
+const previousDayKey = key => {
+  const [year, month, day] = key.split('-').map(Number);
+  return keyForDate(new Date(year, month - 1, day - 1));
+};
+let streak = 0;
+let bestStreak = 0;
 
-if (!Number.isFinite(lastVisitAt) || !Number.isFinite(lastCountedAt) || lastVisitAt < lastCountedAt) {
-  // Start the rolling window on upgrade without discarding the saved streak.
-  lastVisitAt = now;
-  lastCountedAt = now;
-} else if (now >= lastVisitAt) {
-  if (now - lastVisitAt > STREAK_WINDOW_MS) {
-    bestStreak = Math.max(bestStreak, streak);
-    streak = 1;
-    lastCountedAt = now;
-  } else if (now - lastCountedAt >= STREAK_WINDOW_MS) {
+function updateMovementStreak(){
+  const startKey = movementDays.has(todayKey) ? todayKey : previousDayKey(todayKey);
+  let cursorKey = startKey;
+  streak = 0;
+  while(movementDays.has(cursorKey)){
     streak++;
-    lastCountedAt = now;
+    cursorKey = previousDayKey(cursorKey);
   }
-  lastVisitAt = now;
-}
 
-bestStreak = Math.max(bestStreak, streak);
-store.set('streak', streak);
-store.set('bestStreak', bestStreak);
-store.set('streakLastVisitAt', lastVisitAt);
-store.set('streakLastCountedAt', lastCountedAt);
+  let run = 0;
+  let lastKey = null;
+  bestStreak = 0;
+  [...movementDays].sort().forEach(key => {
+    run = lastKey && previousDayKey(key) === lastKey ? run + 1 : 1;
+    bestStreak = Math.max(bestStreak, run);
+    lastKey = key;
+  });
+
+  store.set('movementDays', [...movementDays]);
+  store.set('streak', streak);
+  store.set('bestStreak', bestStreak);
+}
+updateMovementStreak();
 let tasks = store.get('tasks', [
   { id: 1, t: 'Daily activation & music', time: '7:00 AM', done: false },
   { id: 2, t: 'Read 20 pages', time: '7:30 PM', done: false },
@@ -117,8 +126,7 @@ function render(){
   $('wv').textContent = water;
   // Draw 8 dots; the first `water` dots are marked "on"
   $('dots').innerHTML = Array.from({length:8}, (_, i) => `<i class="${i < water ? 'on' : ''}"></i>`).join('');
-  // Show time as hours and minutes
-  $('tv').innerHTML = `${Math.floor(mins / 60)}h<small>${mins % 60}m</small>`;
+  $('studyLogged').textContent = `Logged: ${Math.floor(mins / 60)}h ${mins % 60}m`;
   // Show the number of unfinished tasks in the nav badge
   $('navCount').textContent = tasks.filter(x => !x.done).length;
   // Save all state to localStorage
@@ -178,6 +186,7 @@ $('mform').addEventListener('submit', e => {
 /* Side menu */
 // References to the side panel and the dark overlay behind it
 const side = $('side'), scrim = $('scrim');
+const adminDialog = $('adminDialog');
 // Open (true) or close (false) the side menu
 function openSide(o){
   // Add/remove the "open" class on panel and overlay
@@ -193,32 +202,106 @@ scrim.onclick = () => openSide(false);
 document.addEventListener('keydown', e => { if(e.key === 'Escape') openSide(false); });
 // Handle clicks on menu links
 side.addEventListener('click', e => {
-  // Find the clicked item that has a data-go target; ignore others
-  const a = e.target.closest('[data-go]'); if(!a) return;
+  const admin = e.target.closest('[data-admin]');
+  const a = e.target.closest('[data-go]');
+  if(!admin && !a) return;
   // Mark only the clicked item as the active nav link
-  side.querySelectorAll('.nav').forEach(n => n.classList.toggle('active', n === a));
+  const selected = admin || a;
+  side.querySelectorAll('.nav').forEach(n => n.classList.toggle('active', n === selected));
   // Close the menu
   openSide(false);
+  if(admin){
+    adminDialog.showModal();
+    $('goalName').focus();
+    return;
+  }
   // Target is the page top, or the section matching the selector
   const t = a.dataset.go === 'top' ? document.body : document.querySelector(a.dataset.go);
   // Smoothly scroll to that target
   t.scrollIntoView({behavior:'smooth', block:'start'});
 });
+$('adminClose').onclick = () => adminDialog.close();
+adminDialog.addEventListener('click', e => { if(e.target === adminDialog) adminDialog.close(); });
 
 // Water card: add one glass per click, reset to 0 after reaching 8
 $('water').onclick = () => { water = water >= 8 ? 0 : water + 1; render(); };
 
-// Holds the interval id of the tracking timer (null = not running)
-let tick = null;
-// Time-tracking card click handler
-$('timer').onclick = () => {
-  // If running: stop it and show the paused message
-  if(tick){ clearInterval(tick); tick = null; $('tn').textContent = 'Paused. Tap to resume'; return; }
-  // Otherwise start: update the status message
-  $('tn').textContent = 'Running. Tap to pause';
-  // Add 1 minute every 60 seconds and redraw
-  tick = setInterval(() => { mins++; render(); }, 60000);
+// Customizable countdown for the Study time card
+const savedStudyDuration = store.get('studyDurationMinutes', 30);
+let studyDurationMinutes = Number.isSafeInteger(savedStudyDuration) && savedStudyDuration > 0 &&
+  Number.isSafeInteger(savedStudyDuration * 60) ? savedStudyDuration : 30;
+let studyTotalSeconds = studyDurationMinutes * 60;
+let studyRemainingSeconds = studyTotalSeconds;
+let studyTick = null;
+$('studyMinutes').value = studyDurationMinutes;
+
+function drawStudyTimer(){
+  $('studyTimerValue').textContent = `${String(Math.floor(studyRemainingSeconds / 60)).padStart(2, '0')}:${String(studyRemainingSeconds % 60).padStart(2, '0')}`;
+}
+
+function applyStudyDuration(){
+  const minutes = Number($('studyMinutes').value);
+  if(!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * 60)){
+    $('tn').textContent = 'Enter a positive whole number of minutes.';
+    return false;
+  }
+  studyDurationMinutes = minutes;
+  studyTotalSeconds = minutes * 60;
+  studyRemainingSeconds = studyTotalSeconds;
+  store.set('studyDurationMinutes', studyDurationMinutes);
+  drawStudyTimer();
+  $('tn').textContent = `Set for ${minutes} minute${minutes === 1 ? '' : 's'}`;
+  return true;
+}
+
+$('studySet').onclick = applyStudyDuration;
+$('studyStart').onclick = () => {
+  if(studyTick){
+    clearInterval(studyTick);
+    studyTick = null;
+    $('studyMinutes').disabled = false;
+    $('studySet').disabled = false;
+    $('studyStart').textContent = 'Resume';
+    $('tn').textContent = 'Paused. Tap to resume';
+    return;
+  }
+  if(Number($('studyMinutes').value) !== studyDurationMinutes && !applyStudyDuration()) return;
+  if(studyRemainingSeconds <= 0){
+    studyRemainingSeconds = studyTotalSeconds;
+    drawStudyTimer();
+  }
+  $('studyMinutes').disabled = true;
+  $('studySet').disabled = true;
+  $('studyStart').textContent = 'Pause';
+  $('tn').textContent = 'Studying...';
+  studyTick = setInterval(() => {
+    studyRemainingSeconds--;
+    drawStudyTimer();
+    if(studyRemainingSeconds <= 0){
+      studyRemainingSeconds = 0;
+      drawStudyTimer();
+      clearInterval(studyTick);
+      studyTick = null;
+      $('studyMinutes').disabled = false;
+      $('studySet').disabled = false;
+      $('studyStart').textContent = 'Start again';
+      $('tn').textContent = 'Session complete';
+      mins += studyDurationMinutes;
+      render();
+    }
+  }, 1000);
 };
+$('studyReset').onclick = () => {
+  clearInterval(studyTick);
+  studyTick = null;
+  studyRemainingSeconds = studyTotalSeconds;
+  drawStudyTimer();
+  $('studyMinutes').disabled = false;
+  $('studySet').disabled = false;
+  $('studyStart').textContent = 'Start';
+  $('tn').textContent = 'Ready to study';
+};
+drawStudyTimer();
 
 // Theme button: switch between light and dark mode
 $('theme').onclick = () => {
@@ -242,33 +325,47 @@ render();
 /* Habit rhythm */
 // Day labels for the weekly habit tracker
 const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-// Load saved week (1 = habit done, 0 = not done)
-let week = store.get('week', [1,1,1,1,1,0,0]);
 // Draw the weekly habit row
 function renderWeek(){
-  // One checkbox button per day, styled "on" if done
-  $('week').innerHTML = days.map((d,i) =>
-    `<div class="day ${week[i] ? 'on' : ''}"><button class="box" data-i="${i}" aria-pressed="${!!week[i]}" aria-label="${d}">${CHECK}</button>${d}</div>`).join('');
-  // Show how many days are done
-  $('hcount').textContent = `${week.reduce((a,b) => a + b, 0)} of 7 days`;
-  // Save the week
-  store.set('week', week);
+  const now = new Date();
+  const mondayOffset = (now.getDay() + 6) % 7;
+  const weekDates = days.map((_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset + i);
+    return keyForDate(date);
+  });
+
+  $('week').innerHTML = days.map((day, i) => {
+    const dateKey = weekDates[i];
+    const completed = movementDays.has(dateKey);
+    const isToday = dateKey === todayKey;
+    return `<div class="day ${completed ? 'on' : ''}"><button class="box" data-date="${dateKey}" aria-pressed="${completed}" aria-label="${day}, ${dateKey}"${isToday ? '' : ' disabled'}>${CHECK}</button>${day}</div>`;
+  }).join('');
+  $('hcount').textContent = `${weekDates.filter(date => movementDays.has(date)).length} of 7 days`;
 }
 // Clicking a day box
 $('week').addEventListener('click', e => {
-  // Find the clicked box; ignore other clicks
   const b = e.target.closest('.box'); if(!b) return;
-  // Flip that day between 0 and 1 (XOR), then redraw
-  week[+b.dataset.i] ^= 1; renderWeek();
+  if(b.disabled || b.dataset.date !== todayKey) return;
+  if(movementDays.has(todayKey)) movementDays.delete(todayKey);
+  else movementDays.add(todayKey);
+  updateMovementStreak();
+  renderWeek();
+  $('streakCount').textContent = streak;
+  $('bestStreak').textContent = bestStreak;
 });
 // First draw of the week
 renderWeek();
 
 /* Focus timer */
-// TOTAL = 25 minutes in seconds; C = circumference of the progress ring
-const TOTAL = 30 * 60, C = 326.7;
+// C = circumference of the progress ring
+const C = 326.7;
+const savedFocusDuration = store.get('focusDurationMinutes', 30);
+let durationMinutes = Number.isSafeInteger(savedFocusDuration) && savedFocusDuration > 0 &&
+  Number.isSafeInteger(savedFocusDuration * 60) ? savedFocusDuration : 30;
+let totalSeconds = durationMinutes * 60;
 // left = seconds remaining; ft = interval id (null = not running)
-let left = TOTAL, ft = null;
+let left = totalSeconds, ft = null;
+$('focusMinutes').value = durationMinutes;
 // Format seconds as MM:SS
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 // Update the timer display and ring
@@ -276,7 +373,7 @@ function drawFocus(){
   // Show remaining time
   $('ftime').textContent = fmt(left);
   // Ring empties as time runs down
-  $('farc').style.strokeDashoffset = C * (1 - left / TOTAL);
+  $('farc').style.strokeDashoffset = C * (1 - left / totalSeconds);
 }
 // Stop the timer and set the status label
 function stopFocus(label){
@@ -285,27 +382,50 @@ function stopFocus(label){
   // Show the status text
   $('fstate').textContent = label;
   // Button says "Start focus" if untouched, otherwise "Resume"
-  $('fstart').querySelector('span').textContent = left === TOTAL ? 'Start focus' : 'Resume';
+  $('fstart').querySelector('span').textContent = left === totalSeconds ? 'Start focus' : 'Resume';
+  $('focusMinutes').disabled = false;
+  $('fapply').disabled = false;
 }
+function applyFocusDuration(){
+  const minutes = Number($('focusMinutes').value);
+  if(!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * 60)){
+    $('focusDurationStatus').textContent = 'Enter a positive whole number of minutes.';
+    return false;
+  }
+  durationMinutes = minutes;
+  totalSeconds = minutes * 60;
+  left = totalSeconds;
+  store.set('focusDurationMinutes', durationMinutes);
+  drawFocus();
+  $('fstate').textContent = 'Ready to focus?';
+  $('fstart').querySelector('span').textContent = 'Start focus';
+  $('focusDurationStatus').textContent = `Session set to ${minutes} minute${minutes === 1 ? '' : 's'}.`;
+  return true;
+}
+$('fapply').onclick = applyFocusDuration;
+$('focusMinutes').addEventListener('input', () => { $('focusDurationStatus').textContent = ''; });
 // Start/Pause button
 $('fstart').onclick = () => {
   // If running, pause it
   if(ft){ stopFocus('Paused'); return; }
+  if(Number($('focusMinutes').value) !== durationMinutes && !applyFocusDuration()) return;
   // If finished, reset to a full session
-  if(left <= 0) left = TOTAL;
+  if(left <= 0){ left = totalSeconds; drawFocus(); }
   // Update status and button text
   $('fstate').textContent = 'Stay focused';
   $('fstart').querySelector('span').textContent = 'Pause';
+  $('focusMinutes').disabled = true;
+  $('fapply').disabled = true;
   // Tick every second
   ft = setInterval(() => {
     // Count down one second and redraw
     left--; drawFocus();
-    // When done: stop, update labels, add 25 minutes to tracked time
-    if(left <= 0){ left = 0; drawFocus(); stopFocus('Session complete'); $('fstart').querySelector('span').textContent = 'Start again'; mins += 30; render(); }
+    // When done: stop, update labels, and add the completed duration to tracked time
+    if(left <= 0){ left = 0; drawFocus(); stopFocus('Session complete'); $('fstart').querySelector('span').textContent = 'Start again'; mins += durationMinutes; render(); }
   }, 1000);
 };
-// Reset button: back to 25:00 and stop
-$('freset').onclick = () => { left = TOTAL; drawFocus(); stopFocus('Ready to focus?'); };
+// Reset button: back to the selected duration and stop
+$('freset').onclick = () => { left = totalSeconds; drawFocus(); stopFocus('Ready to focus?'); };
 // First draw of the timer
 drawFocus();
 
@@ -326,10 +446,14 @@ let goals = store.get('goals2', [
 // Draw the goals list
 function renderGoals(){
   // One item per goal: icon, name, "x of y" progress, percent, and a progress bar
-  $('goals').innerHTML = goals.map((g, i) => `<li class="goal"><button data-i="${i}" aria-label="Add progress to ${esc(g.n)}">
-      <span class="gi" style="background:${g.c}22;color:${g.c}">${ICONS[g.i]}</span>
-      <span class="tx"><b>${esc(g.n)}</b><span>${Math.round(g.p / 100 * g.t)} of ${g.t} ${g.u}</span></span>
-      <span class="gp" style="color:${g.c}">${g.p}%</span></button>
+  $('goals').innerHTML = goals.map((g, i) => `<li class="goal"><div class="goal-controls">
+      <button class="goal-progress" data-act="progress" data-i="${i}" aria-label="Add progress to ${esc(g.n)}">
+        <span class="gi" style="background:${g.c}22;color:${g.c}">${ICONS[g.i]}</span>
+        <span class="tx"><b>${esc(g.n)}</b><span class="goal-kind">${g.kind === 'project' ? 'Project' : 'Goal'}</span><span>${Math.round(g.p / 100 * g.t)} of ${g.t} ${g.u}</span></span>
+        <span class="gp" style="color:${g.c}">${Math.round(g.p)}%</span>
+      </button>
+      <button class="goal-delete" data-act="delete" data-i="${i}" aria-label="Delete ${esc(g.n)}">${TRASH}</button>
+    </div>
       <div class="track"><i style="width:${g.p}%;background:${g.c}"></i></div></li>`).join('');
   // Save goals
   store.set('goals2', goals);
@@ -338,13 +462,48 @@ function renderGoals(){
 $('goals').addEventListener('click', e => {
   // Find the clicked button; ignore other clicks
   const b = e.target.closest('button'); if(!b) return;
-  // Get the goal at the clicked index
-  const g = goals[+b.dataset.i];
-  // Add 10% (max 100); wrap back to 0 once it's complete
-  g.p = g.p >= 100 ? 0 : Math.min(100, g.p + 10); renderGoals();
+  const index = +b.dataset.i;
+  if(b.dataset.act === 'delete'){
+    goals.splice(index, 1);
+    renderGoals();
+    return;
+  }
+  if(b.dataset.act !== 'progress') return;
+  const g = goals[index];
+  if(!g) return;
+  // Add one unit of progress; wrap back to 0 once it's complete
+  g.p = g.p >= 100 ? 0 : Math.min(100, (Math.round(g.p / 100 * g.t) + 1) / g.t * 100);
+  renderGoals();
 });
 // First draw of the goals
 renderGoals();
+
+$('goalForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('goalName').value.trim();
+  const days = Number($('goalDays').value);
+  const kind = $('goalType').value;
+  if(!name) return;
+  if(!Number.isSafeInteger(days) || days < 1){
+    $('goalFormStatus').textContent = 'Target days must be a positive whole number.';
+    $('goalDays').focus();
+    return;
+  }
+
+  const isProject = kind === 'project';
+  goals.push({
+    n:name,
+    u:'days',
+    t:days,
+    p:0,
+    i:isProject ? 'rocket' : 'code',
+    c:isProject ? '#e0702b' : '#6d4aea',
+    kind:isProject ? 'project' : 'goal'
+  });
+  renderGoals();
+  $('goalForm').reset();
+  $('goalFormStatus').textContent = `Added "${name}" as a ${isProject ? 'project' : 'goal'} with a ${days}-day target.`;
+});
 /* ==========================
    CALENDAR
 ========================== */
@@ -377,16 +536,36 @@ let currentMonth = currentDate.getMonth();
 let currentYear = currentDate.getFullYear();
 
 // Today's date selected by default
-let selectedCalendarDay = store.get(
+const savedSelectedCalendarDay = store.get(
     'selectedCalendarDay',
     currentDate.getDate()
 );
+const currentMonthDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+let selectedCalendarDay = Number.isInteger(savedSelectedCalendarDay) &&
+    savedSelectedCalendarDay >= 1 &&
+    savedSelectedCalendarDay <= currentMonthDays
+    ? savedSelectedCalendarDay
+    : currentDate.getDate();
 
 // Saved notes
 let calendarNotes = store.get(
     'calendarNotes',
     {}
 );
+const savedCalendarEvents = store.get('calendarEvents', []);
+let calendarEvents = Array.isArray(savedCalendarEvents)
+    ? savedCalendarEvents.filter(event =>
+        event &&
+        typeof event.id === 'string' &&
+        typeof event.date === 'string' &&
+        typeof event.title === 'string' &&
+        typeof event.time === 'string'
+    )
+    : [];
+
+function calendarDateKey(day){
+    return keyForDate(new Date(currentYear, currentMonth, day));
+}
 
 /* Draw calendar */
 function renderMiniCalendar(){
@@ -422,6 +601,8 @@ function renderMiniCalendar(){
 
     // Month days
     for(let day = 1; day <= daysInMonth; day++){
+        const dateKey = calendarDateKey(day);
+        const hasEvent = calendarEvents.some(event => event.date === dateKey);
 
         html += `
             <div
@@ -429,7 +610,7 @@ function renderMiniCalendar(){
                     day === selectedCalendarDay
                     ? 'cal-active'
                     : ''
-                }"
+                } ${hasEvent ? 'has-event' : ''}"
                 data-day="${day}"
             >
                 ${day}
@@ -474,68 +655,126 @@ function updateCalendarInfo(){
     }
 
     if($('eventText')){
+        const dayEvents = calendarEvents.filter(event => event.date === calendarDateKey(selectedCalendarDay));
         $('eventText').textContent =
-            calendarNotes[selectedCalendarDay]
-            || `Selected day ${selectedCalendarDay}`;
+            dayEvents[0]?.title ||
+            calendarNotes[selectedCalendarDay] ||
+            'No events';
+    }
+
+    $('calendarEventsHeading').textContent =
+        `Events for ${weekdayNames[dayIndex]}, ${monthNames[currentMonth]} ${selectedCalendarDay}`;
+    const dayEvents = calendarEvents.filter(event => event.date === calendarDateKey(selectedCalendarDay));
+    $('calendarEventList').innerHTML = dayEvents.map(event => `
+        <li class="calendar-event-item">
+            <div class="calendar-event-info"><b>${esc(event.title)}</b><span>Reminder at ${esc(event.time)}</span></div>
+            <button class="calendar-event-delete" type="button" data-event-id="${esc(event.id)}" aria-label="Delete event ${esc(event.title)}">Remove</button>
+        </li>
+    `).join('');
+}
+
+function getCalendarEventDueAt(event){
+    const [year, month, day] = event.date.split('-').map(Number);
+    const [hour, minute] = event.time.split(':').map(Number);
+    return new Date(year, month - 1, day, hour, minute).getTime();
+}
+
+function checkCalendarReminders(){
+    const dueEvents = calendarEvents.filter(event =>
+        !event.reminded && getCalendarEventDueAt(event) <= Date.now()
+    );
+    if(!dueEvents.length) return;
+
+    dueEvents.forEach(event => { event.reminded = true; });
+    store.set('calendarEvents', calendarEvents);
+    const message = dueEvents.map(event => `${event.title} (${event.time})`).join(', ');
+    $('reminderMessage').textContent = `Due now: ${message}`;
+    $('reminderToast').hidden = false;
+
+    if(typeof Notification !== 'undefined' && Notification.permission === 'granted'){
+        try{
+            new Notification(dueEvents.length === 1 ? 'Calendar event due' : 'Calendar events due', {body:message});
+        }catch(error){
+            console.error('Could not show browser reminder notification', error);
+            $('calendarReminderStatus').textContent = 'Desktop alert failed; the in-page reminder is shown.';
+        }
     }
 }
 
 /* Click a date */
 document.addEventListener('click', e => {
-
     const cell =
         e.target.closest('.cal-cell');
-
     if(!cell) return;
-
     selectedCalendarDay =
         Number(cell.dataset.day);
-
     store.set(
         'selectedCalendarDay',
         selectedCalendarDay
     );
-
+    $('calendarEventStatus').textContent = '';
     renderMiniCalendar();
 });
 
-/* Double-click to add note */
-document.addEventListener('dblclick', e => {
+$('calendarEventForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = $('calendarEventTitle').value.trim();
+    const time = $('calendarEventTime').value;
+    if(!title || !time){
+        $('calendarEventStatus').textContent = 'Enter an event name and reminder time.';
+        return;
+    }
 
-    const cell =
-        e.target.closest('.cal-cell');
+    calendarEvents.push({
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+        date: calendarDateKey(selectedCalendarDay),
+        title,
+        time,
+        reminded:false
+    });
+    store.set('calendarEvents', calendarEvents);
+    $('calendarEventForm').reset();
+    renderMiniCalendar();
+    $('calendarEventStatus').textContent = 'Event added with a reminder.';
+    checkCalendarReminders();
+});
 
-    if(!cell) return;
-
-    const day =
-        Number(cell.dataset.day);
-
-    const note = prompt(
-        `Add note for ${day}`,
-        calendarNotes[day] || ''
-    );
-
-    if(note === null) return;
-
-    calendarNotes[day] = note;
-
-    store.set(
-        'calendarNotes',
-        calendarNotes
-    );
-
-    selectedCalendarDay = day;
-
-    store.set(
-        'selectedCalendarDay',
-        selectedCalendarDay
-    );
-
+$('calendarEventList').addEventListener('click', e => {
+    const button = e.target.closest('[data-event-id]');
+    if(!button) return;
+    calendarEvents = calendarEvents.filter(event => event.id !== button.dataset.eventId);
+    store.set('calendarEvents', calendarEvents);
     renderMiniCalendar();
 });
+
+$('enableReminders').onclick = async () => {
+    if(typeof Notification === 'undefined'){
+        $('calendarReminderStatus').textContent = 'Browser notifications are unavailable; in-page reminders still work.';
+        return;
+    }
+    if(Notification.permission === 'granted'){
+        $('calendarReminderStatus').textContent = 'Browser notifications are enabled.';
+        return;
+    }
+    try{
+        const permission = await Notification.requestPermission();
+        $('calendarReminderStatus').textContent = permission === 'granted'
+            ? 'Browser notifications are enabled.'
+            : 'Permission was not granted; in-page reminders still work.';
+    }catch(error){
+        console.error('Could not request browser notification permission', error);
+        $('calendarReminderStatus').textContent = 'Could not enable browser notifications; in-page reminders still work.';
+    }
+};
+
+$('dismissReminder').onclick = () => { $('reminderToast').hidden = true; };
 
 /* Draw calendar */
 renderMiniCalendar();
+checkCalendarReminders();
+setInterval(checkCalendarReminders, 15000);
+document.addEventListener('visibilitychange', checkCalendarReminders);
+window.addEventListener('focus', checkCalendarReminders);
 
 /* chatbox */
 const gptMessage = document.getElementById("gptMessage");
@@ -701,48 +940,142 @@ function addMessage(text,type){
 }
 
 /*ai assistant brain*/
+let assistantUserName = store.get('assistantUserName', 'Solomon');
+if(typeof assistantUserName !== 'string' || !assistantUserName.trim()){
+    assistantUserName = 'Solomon';
+}
+
 function getAIReply(message){
+    const rawMessage = message.trim();
+    let normalized = rawMessage
+        .toLowerCase()
+        .replace(/[’']/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-    message = message.toLowerCase();
-
-    if(message.includes("mood")){
-
-        const mood =
-            localStorage.getItem("todayMood")
-            || "none";
-
-        return `Your mood today is ${mood}`;
+    if(/\b(?:my name is|i am|i'm|call me)\s+solomon\b/i.test(rawMessage)){
+        assistantUserName = 'Solomon';
+        store.set('assistantUserName', assistantUserName);
+        return "Nice to meet you, Solomon! I'll remember your name.";
     }
 
-    if(message.includes("water")){
-
-        return `You have drunk ${water} glasses of water today.`;
+    if(/^(hi|hello|hey|hiya|howdy|yo|good morning|good afternoon|good evening|morning|evening)( there| solomon| assistant)?$/.test(normalized)){
+        return `Hello, ${assistantUserName}! 👋 How can I help with your dashboard today?`;
     }
 
-    if(message.includes("streak")){
-
-        return `Current streak is ${streak} days 🔥`;
+    if(/^(how are you|how are you doing|whats up|what is up|hows it going)( solomon)?$/.test(normalized)){
+        return `I'm doing well, thanks for asking, ${assistantUserName}! What would you like to check?`;
     }
 
-    if(message.includes("task")){
+    normalized = normalized.replace(/^(hi|hello|hey|hiya|howdy|yo|good morning|good afternoon|good evening)( there| solomon| assistant)?\s+/, '').trim();
 
-        const done =
-            tasks.filter(t=>t.done).length;
-
-        return `${done} of ${tasks.length} tasks are completed.`;
+    if(/\b(what is|whats|who is) my name\b|\bwho am i\b/.test(normalized)){
+        return `Your name is ${assistantUserName}.`;
     }
 
-    if(message.includes("focus")){
-
-        return `You have logged ${mins} minutes of focus time.`;
+    if(/^(help|what can you do|what can you help (me )?with|whats on this page|what is on this page|everything|dashboard overview)$/.test(normalized)){
+        return 'I can help with your tasks, daily movement and streak, study and focus timers, water, mood, goals and projects, and calendar events and reminders.';
     }
 
-    if(message.includes("hello")){
-
-        return "Hello Solomon 👋";
+    if(/\b(mood|feeling)\b/.test(normalized)){
+        if(/\b(set|choose|change|select)\b/.test(normalized)){
+            return "Choose one of the emoji buttons in Today's Mood to update your mood.";
+        }
+        const mood = localStorage.getItem('todayMood');
+        return mood
+            ? `You selected ${mood} for today's mood.`
+            : "You haven't selected a mood today.";
     }
 
-    return "I don't know that yet, but I'm learning.";
+    if(/\b(water|drink|glasses)\b/.test(normalized)){
+        if(/\b(add|drink|increase)\b/.test(normalized)){
+            return 'Click the Water intake card to add a glass. It tracks up to 8 glasses.';
+        }
+        return `You've logged ${water} of 8 glasses of water today.`;
+    }
+
+    if(/\b(streak|movement|habit|exercise)\b/.test(normalized)){
+        if(/\b(mark|complete|tick|check|how)\b/.test(normalized)){
+            return "In Habit rhythm, only today's movement checkbox can be changed. Completing it updates your streak.";
+        }
+        const now = new Date();
+        const mondayOffset = (now.getDay() + 6) % 7;
+        const weekKeys = Array.from({length:7}, (_, i) =>
+            keyForDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset + i))
+        );
+        const completedDays = weekKeys.filter(day => movementDays.has(day)).length;
+        return `Your movement is checked off ${completedDays} of 7 days this week. Your current streak is ${streak} days; your best is ${bestStreak} days.`;
+    }
+
+    if(/\b(progress|overview|dashboard|today)\b/.test(normalized)){
+        const done = tasks.filter(task => task.done).length;
+        const percentage = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+        return `Today's dashboard: ${done} of ${tasks.length} tasks complete (${percentage}%), ${water} glasses of water, and ${mins} study minutes logged.`;
+    }
+
+    if(/\b(task|tasks|todo|todos)\b/.test(normalized)){
+        if(/\b(add|create|new)\b/.test(normalized)){
+            return 'Use the + button at the top or Add a new task below the task list.';
+        }
+        const done = tasks.filter(task => task.done).length;
+        const unfinished = tasks.filter(task => !task.done);
+        if(/\b(remaining|left|next|to do)\b/.test(normalized)){
+            return unfinished.length
+                ? `You have ${unfinished.length} task${unfinished.length === 1 ? '' : 's'} left: ${unfinished.map(task => task.t).join(', ')}.`
+                : 'All your tasks are complete. Nice work!';
+        }
+        return `${done} of ${tasks.length} tasks are completed; ${unfinished.length} remain.`;
+    }
+
+    if(/\b(goal|goals|project|projects)\b/.test(normalized)){
+        if(/\b(add|create|new)\b/.test(normalized)){
+            return 'Open Admin in the sidebar to add a goal or project and choose its target number of days.';
+        }
+        if(!goals.length) return 'You have no goals or projects yet. Open Admin in the sidebar to add one.';
+        return 'Your goals and projects: ' + goals.map(goal =>
+            `${goal.n} — ${Math.round(goal.p / 100 * goal.t)} of ${goal.t} ${goal.u}`
+        ).join('; ');
+    }
+
+    if(/\b(calendar|event|events|reminder|reminders)\b/.test(normalized)){
+        if(/\b(add|create|new|schedule)\b/.test(normalized)){
+            return 'Select a day on the calendar, enter an event name and reminder time, then choose Add event. In-page reminders work while the dashboard is open.';
+        }
+        const dateKey = calendarDateKey(selectedCalendarDay);
+        const selectedDate = new Date(currentYear, currentMonth, selectedCalendarDay)
+            .toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+        const dayEvents = calendarEvents.filter(event => event.date === dateKey);
+        return dayEvents.length
+            ? `For ${selectedDate}: ${dayEvents.map(event => `${event.title} at ${event.time}`).join('; ')}.`
+            : `There are no events for ${selectedDate}. Select another day to check its events.`;
+    }
+
+    if(/\b(buddy|companion|frwnd)\b/.test(normalized)){
+        return $('buddyStatus').textContent.trim();
+    }
+
+    if(/\b(study|timer|countdown)\b/.test(normalized)){
+        return `Your Study time timer has ${fmt(studyRemainingSeconds)} remaining, set for ${studyDurationMinutes} minutes. You've logged ${mins} study minutes. Change the Minutes field and press Set, then Start.`;
+    }
+
+    if(/\bfocus\b/.test(normalized)){
+        return `Your Focus timer has ${fmt(left)} remaining, set for ${durationMinutes} minutes. You've logged ${mins} study minutes.`;
+    }
+
+    if(/\b(admin|sidebar|menu|navigate)\b/.test(normalized)){
+        return 'Use the sidebar to open Tasks, Habits, Goals, and Study. Choose Admin there to add goals or projects.';
+    }
+
+    if(/\b(theme|dark mode|light mode|appearance)\b/.test(normalized)){
+        return 'Use the moon button at the top of the dashboard to switch between light and dark themes.';
+    }
+
+    if(/\b(hi|hello|hey|thanks|thank you)\b/.test(normalized)){
+        return `You're welcome, ${assistantUserName}! Ask me about any section on your dashboard.`;
+    }
+
+    return `I'm here to help, ${assistantUserName}. Ask me about your tasks, goals, timers, movement streak, water, mood, or calendar events.`;
 }
 
 /*send btn*/
@@ -766,4 +1099,12 @@ gptSend.addEventListener("click",()=>{
 
     gptMessage.value = "";
     gptMessage.style.height = "auto";
+    gptSend.style.display = "none";
+});
+
+gptMessage.addEventListener("keydown", e => {
+    if(e.key === "Enter" && !e.shiftKey){
+        e.preventDefault();
+        gptSend.click();
+    }
 });
